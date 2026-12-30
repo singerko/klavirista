@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="sk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Klavír na doma</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <header>
+      <button id="library" title="Otvoriť skladbu">
+        <span id="title"></span>⌄
+      </button>
+      <i id="tempo"></i
+      ><button id="review" title="Upozornenia k prepisu">⚠</button
+      ><button id="mode" hidden></button>
+      <div class="legend">
+        <b class="finger-dots" id="dotsL" hidden></b><span id="left">Ľavá ruka</span><span id="right">Pravá ruka</span><b class="finger-dots" id="dotsR" hidden></b>
+      </div>
+      <span id="pedal">● Pedál</span>
+      <button id="bar"></button>
+      <div id="beats"></div>
+    </header>
+    <div id="line"><div></div><span id="loopRange" hidden></span></div>
+    <div id="stepGuide" role="status" aria-atomic="true"></div>
+    <canvas id="sheet" aria-label="Noty · klikni na riadok a bude sa opakovať" title="Klikni na riadok a bude sa opakovať. Ďalší riadok pridáš ďalším kliknutím."></canvas>
+    <canvas id="scene" aria-label="Padajúce tóny a klaviatúra"></canvas>
+    <footer>
+      <button id="play">▶　Hrať</button>
+      <button id="home" title="Od začiatku">↺</button>
+      <button id="prev" title="Predchádzajúci takt">◀</button>
+      <button id="next" title="Nasledujúci takt">▶</button>
+      <button id="step" title="Krok za krokom">Krok</button>
+      <time id="clock"></time
+      ><input
+        type="range"
+        min="0"
+        step="any"
+        id="seek"
+        aria-label="Priebeh skladby"
+      /><time id="total"></time> <button id="speed"></button>
+      <button id="normalSpeed" hidden title="Obnoviť pôvodné tempo" aria-label="Obnoviť rýchlosť na 100 %">100 %</button>
+      <button id="record" hidden title="Nahrať moju hru">● Nahrať</button>
+      <button id="hands">Ruky</button><button id="loop">Slučka</button>
+      <button id="settings" title="Nastavenia">⚙</button
+      ><button id="screen" title="Celá obrazovka">⛶</button>
+    </footer>
+    <aside hidden>
+      <button id="close" title="Zavrieť">×</button>
+      <h2></h2>
+      <section></section>
+    </aside>
+    <div id="alert" role="alert" hidden></div>
+    <div id="conflict" role="alert" hidden><span></span><button id="conflictShow">Ukázať</button></div>
+    <div id="rest" role="status" hidden><b></b><span>▶ Hrať začne hneď</span></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

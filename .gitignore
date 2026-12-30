@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.venv/
+*.zip
+public/midi-test.html
+release/
+
+# Local music and original reference material
+/hudba/
+/klavir/reference/

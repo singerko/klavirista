@@ -1,0 +1,248 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Piano v1",
+  "$defs": {
+    "event": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 128
+        },
+        {
+          "type": "number",
+          "minimum": 0.0010416666666666667,
+          "maximum": 1024
+        },
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "pattern": "^[A-G](?:#|b)?[0-8](?: [A-G](?:#|b)?[0-8]){0,9}$"
+        },
+        {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 127
+        },
+        {
+          "type": "number",
+          "minimum": 0.0010416666666666667,
+          "maximum": 1024
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "minItems": 1,
+          "maxItems": 10
+        }
+      ],
+      "items": false,
+      "minItems": 4
+    },
+    "bar": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4096
+        },
+        "L": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/event"
+          },
+          "minItems": 0,
+          "maxItems": 512
+        },
+        "R": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/event"
+          },
+          "minItems": 0,
+          "maxItems": 512
+        },
+        "pedal": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 128
+              },
+              {
+                "type": "number",
+                "minimum": 0.0010416666666666667,
+                "maximum": 1024
+              }
+            ],
+            "items": false,
+            "minItems": 2
+          },
+          "minItems": 0,
+          "maxItems": 128
+        },
+        "length": {
+          "type": "number",
+          "minimum": 0.0010416666666666667,
+          "maximum": 128
+        }
+      },
+      "required": [
+        "id",
+        "L",
+        "R"
+      ]
+    }
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "meter": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 32
+        },
+        {
+          "enum": [
+            2,
+            4,
+            8,
+            16
+          ]
+        }
+      ],
+      "items": false,
+      "minItems": 2
+    },
+    "tempos": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4096
+          },
+          {
+            "type": "number",
+            "minimum": 20,
+            "maximum": 320
+          },
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          }
+        ],
+        "items": false,
+        "minItems": 3
+      },
+      "minItems": 1,
+      "maxItems": 4096
+    },
+    "order": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4096
+          },
+          {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4096
+          },
+          {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 32
+          }
+        ],
+        "items": false,
+        "minItems": 3
+      },
+      "minItems": 1,
+      "maxItems": 4096
+    },
+    "bars": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/bar"
+      },
+      "minItems": 1,
+      "maxItems": 4096
+    },
+    "review": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "bar": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4096
+          },
+          "hand": {
+            "enum": [
+              "L",
+              "R"
+            ]
+          },
+          "at": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 128
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          }
+        },
+        "required": [
+          "bar",
+          "hand",
+          "at",
+          "message"
+        ]
+      },
+      "minItems": 0,
+      "maxItems": 1024
+    }
+  },
+  "required": [
+    "version",
+    "title",
+    "meter",
+    "tempos",
+    "order",
+    "bars"
+  ]
+}

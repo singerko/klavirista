@@ -1,0 +1,12 @@
+*
+!package*.json
+!.npmrc
+!index.html
+!tsconfig.json
+!vendor/
+!public/
+!src/
+!tools/
+!tests/
+!klavir/
+klavir/reference/

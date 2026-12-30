@@ -1,0 +1,17 @@
+{
+  "seconds": 12.1,
+  "frameIntervals": 702,
+  "fps": 58.02,
+  "intervalsOver25ms": 22,
+  "longestIntervalMs": 49.54,
+  "visibleHandAttacks": 37,
+  "attacksAfterOne60HzFrame": 7,
+  "attacksBetweenFrames": 0,
+  "maxVisualDelayMs": 32.9,
+  "schedulerRecoveries": 0,
+  "audio": "samples",
+  "sampleRateHz": 48000,
+  "canvasWidth": 1920,
+  "canvasHeight": 870,
+  "manualDelayMs": 0
+}
