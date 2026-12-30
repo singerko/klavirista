@@ -1,4 +1,4 @@
-# Klavír na doma | Zadanie pre Codex
+# Klavír na doma | Pôvodné zadanie projektu
 
 Implementuj funkčnú webovú aplikáciu na učenie hry na klavíri podľa priloženého videa. Celé rozhranie je po slovensky. Používateľom je dieťa pri skutočnom klavíri a rodič, ktorý nahráva skladby. Dôležitý je okamih, keď spodná hrana farebného pruhu dosiahne klaviatúru. V tom okamihu zaznie tón, kláves sa opticky stlačí a zafarbí podľa ruky.
 

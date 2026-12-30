@@ -62,6 +62,8 @@ Knižnica, nastavenia a MIDI nahrávky sa ukladajú v prehliadači. Pred vymazan
 
 ## Zvuk a licencie
 
+Zdrojový kód aplikácie a skladba Valčík svetlušiek sú pod [licenciou MIT](LICENSE).
+
 Klavírne vzorky pochádzajú zo zvukovej banky **FluidR3 GM 3.1** od Franka Wena. Na tieto vzorky sa vzťahuje [licencia MIT](public/FluidR3-MIT.txt).
 
 Licenčné texty k zvukovej banke a použitým knižniciam sú súčasťou prenosného súboru `Klavir.html`. Vo webovej verzii ich nájdeš v súbore `LICENSES.txt`.
