@@ -1,4 +1,4 @@
-// Two lines of notation above the falling notes: the line being played and the next one.
+// Notation above the falling notes, paged or scrolling.
 // The notation is engraved from the song data: grand staff, note values, beams, ties,
 // accidentals and a key signature inferred from the spelling of the pitches.
 import { PPQ } from '../klavir/starter/timeline.ts'
@@ -352,7 +352,7 @@ export function layout(song: Song, barsPerRow = 4): Layout {
   if (rows.length) rows[rows.length - 1].final = true
   return { rows, key, maxBeats }
 }
-export function rowAt(rows: Row[], tick: number) {
+export function rowAt(rows: { start: number }[], tick: number) {
   let a = 0,
     b = rows.length - 1
   while (a < b) {
@@ -364,6 +364,7 @@ export function rowAt(rows: Row[], tick: number) {
 }
 
 export interface SheetView {
+  center?: number
   current?: Row
   next?: Row
   wrap: boolean
@@ -375,11 +376,23 @@ type Ctx = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D
 export class Sheet {
   layout?: Layout
   song?: Song
+  private strip?: Geometry
+  center = 0
+  pan(center: number, pixels: number) {
+    return Math.max(0, Math.min(this.song!.total, center + pixels * PPQ / this.strip!.ppb))
+  }
+  hitBar(x: number) {
+    const geo = this.strip
+    if (!geo || !this.song || x < geo.left || x >= geo.width) return
+    const tick = this.center + (x - geo.width / 2 + geo.pad) * PPQ / geo.ppb
+    if (tick >= 0 && tick < this.song.total) return rowAt(this.song.slots, tick)
+  }
   private cache?: OffscreenCanvas
   private cacheKey = ''
   private bands: { y: number; h: number; row?: Row; geo?: Geometry }[] = []
   update(song: Song) {
     if (song !== this.song) {
+      this.strip = undefined
       this.song = song
       this.layout = layout(song)
       this.cacheKey = ''
@@ -401,13 +414,22 @@ export class Sheet {
       canvas.width = w
       canvas.height = h
     }
+    if (view.center !== undefined) {
+      this.center = view.center
+      if (this.strip?.width !== css.w || this.strip.band.h !== css.h)
+        this.strip = geometry(this.layout.rows, this.layout, 0, css.h, css.w, true)
+      const ctx = canvas.getContext('2d')!
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0)
+      drawStrip(ctx, this.song!, this.layout, this.strip, view, this.center)
+      return
+    }
     const big = view.next ? Math.round(css.h * 0.6) : css.h
     this.bands = [
       { y: 0, h: big, row: view.current },
       { y: big, h: css.h - big, row: view.next }
     ]
     for (const band of this.bands)
-      if (band.row) band.geo = geometry(band.row, this.layout, band.y, band.h, css.w)
+      if (band.row) band.geo = geometry([band.row], this.layout, band.y, band.h, css.w)
     const key = [
       w,
       h,
@@ -465,13 +487,13 @@ interface Geometry {
   band: { y: number; h: number }
   width: number
 }
-function geometry(row: Row, lay: Layout, y0: number, height: number, width: number): Geometry {
+function geometry(rows: Row[], lay: Layout, y0: number, height: number, width: number, scrolling = false): Geometry {
   // Treble staff for the right hand, bass staff for the left, each with its own ledger lines.
   let hiR = 38,
     loR = 30,
     hiL = 26,
     loL = 18
-  for (const g of row.glyphs)
+  for (const row of rows) for (const g of row.glyphs)
     if (!g.rest)
       for (const h of g.heads)
         if (g.hand === 'R') {
@@ -492,9 +514,9 @@ function geometry(row: Row, lay: Layout, y0: number, height: number, width: numb
   // Vertical fit first, then limit by horizontal room for eighths.
   let hs = (height - label - 4) / span
   const ppbGuess = (width - left0 - 60 - sig * 12 - 24) / lay.maxBeats
-  hs = Math.max(2.2, Math.min(hs, ppbGuess * 0.13, 9))
+  hs = Math.max(2.2, Math.min(hs, scrolling ? width / (32 + sig * 5) : ppbGuess * 0.13, 9))
   const left = left0 + hs * 9 + sig * hs * 2.1 + hs * 2
-  const ppb = (width - left - hs * 2) / lay.maxBeats
+  const ppb = scrolling ? Math.max(48, hs * 10, width / 12) : (width - left - hs * 2) / lay.maxBeats
   const pad = hs * 2.6
   const used = span * hs
   const top = y0 + label + Math.max(0, (height - label - used) / 2)
@@ -514,9 +536,6 @@ function geometry(row: Row, lay: Layout, y0: number, height: number, width: numb
 }
 function drawRow(c: Ctx, row: Row, geo: Geometry, view: SheetView, wrap: boolean, sigKey: number) {
   const { hs, x } = geo
-  const yR = (s: number) => geo.y(s, 'R'),
-    yL = (s: number) => geo.y(s, 'L')
-  const staffColor = '#5d7088'
   const right = geo.left + row.beats * geo.ppb + hs * 1.2
   // Practised range.
   if (view.loop) {
@@ -531,6 +550,23 @@ function drawRow(c: Ctx, row: Row, geo: Geometry, view: SheetView, wrap: boolean
       c.fillRect(xa, geo.band.y + 2, xb - xa, 3)
     }
   }
+  drawStaff(c, geo, sigKey, row.bars.map(t => geo.left + t * geo.ppb), right, row.final)
+  // Bar number.
+  c.fillStyle = '#8ea3ba'
+  c.font = '600 ' + Math.max(10, hs * 2.2) + 'px Arial,sans-serif'
+  c.textBaseline = 'alphabetic'
+  c.fillText(
+    (wrap ? '↺ ' : '') + 'Takt ' + row.first.bar + (row.first.visit > 1 ? ' · ' + row.first.visit + '. raz' : ''),
+    16,
+    geo.band.y + 13
+  )
+  drawGlyphs(c, row, geo, view)
+}
+function drawStaff(c: Ctx, geo: Geometry, sigKey: number, bars: number[], right: number, final: boolean) {
+  const { hs } = geo
+  const yR = (s: number) => geo.y(s, 'R'),
+    yL = (s: number) => geo.y(s, 'L')
+  const staffColor = '#5d7088'
   c.strokeStyle = staffColor
   c.lineWidth = Math.max(1, hs * 0.12)
   c.beginPath()
@@ -545,15 +581,14 @@ function drawRow(c: Ctx, row: Row, geo: Geometry, view: SheetView, wrap: boolean
   // System line, bar lines and the end of the line.
   c.moveTo(16, yR(38))
   c.lineTo(16, yL(18))
-  for (const t of row.bars) {
-    const bx = geo.left + t * geo.ppb
+  for (const bx of bars) {
     c.moveTo(bx, yR(38))
     c.lineTo(bx, yL(18))
   }
   c.moveTo(right, yR(38))
   c.lineTo(right, yL(18))
   c.stroke()
-  if (row.final) {
+  if (final) {
     c.fillStyle = staffColor
     c.fillRect(right - hs * 0.9, yR(38), hs * 0.6, yL(18) - yR(38))
   }
@@ -578,15 +613,60 @@ function drawRow(c: Ctx, row: Row, geo: Geometry, view: SheetView, wrap: boolean
       const sy = staff ? yL(steps[1][i]) : yR(steps[0][i])
       c.fillText(sigKey > 0 ? '♯' : '♭', 16 + hs * 9 + i * hs * 2.1, sy + (sigKey > 0 ? 0 : -hs * 0.5))
     }
-  // Bar number.
-  c.fillStyle = '#8ea3ba'
-  c.font = '600 ' + Math.max(10, hs * 2.2) + 'px Arial,sans-serif'
+}
+
+// The strip uses a single vertical scale and a continuous beat axis across row breaks.
+// Only the visible measures and their engraved rows are painted.
+function drawStrip(c: CanvasRenderingContext2D, song: Song, lay: Layout, geo: Geometry, view: SheetView, center: number) {
+  const { width, left, ppb, pad, band: { h } } = geo
+  const x = (tick: number) => width / 2 + (tick - center) * ppb / PPQ
+  const line = (tick: number) => x(tick) - pad
+  const from = center + (left - width / 2) * PPQ / ppb
+  const to = center + (width / 2 + pad) * PPQ / ppb
+  c.fillStyle = '#0d1522'
+  c.fillRect(0, 0, width, h)
+  c.save()
+  c.beginPath()
+  c.rect(left, 0, width - left, h)
+  c.clip()
+  if (view.loop) {
+    const a = line(view.loop[0]), b = line(view.loop[1])
+    c.fillStyle = '#ffb2641c'
+    c.fillRect(a, 0, b - a, h)
+    c.fillStyle = '#ffb264'
+    c.fillRect(a, 0, b - a, 3)
+  }
+  const bars: number[] = []
+  c.font = '600 12px Arial,sans-serif'
   c.textBaseline = 'alphabetic'
-  c.fillText(
-    (wrap ? '↺ ' : '') + 'Takt ' + row.first.bar + (row.first.visit > 1 ? ' · ' + row.first.visit + '. raz' : ''),
-    16,
-    geo.band.y + 13
-  )
+  c.textAlign = 'left'
+  for (let i = rowAt(song.slots, from); i < song.slots.length; i++) {
+    const s = song.slots[i]
+    if (s.start > to) break
+    const bx = line(s.start)
+    if (bx >= left) bars.push(bx)
+    c.fillStyle = s.start <= view.tick && view.tick < s.end ? '#8cebe0' : '#9fb2c8'
+    const label = 'Takt ' + s.bar + (s.visit > 1 ? ' · ' + s.visit + '. raz' : '')
+    c.fillText(label, bx + 5, 15, Math.max(1, line(s.end) - bx - 8))
+  }
+  c.restore()
+  const end = line(song.total)
+  drawStaff(c, geo, lay.key, bars, Math.min(width, end), end <= width)
+  c.save()
+  c.beginPath()
+  c.rect(left, 0, width - left, h)
+  c.clip()
+  for (let i = rowAt(lay.rows, from - PPQ); i < lay.rows.length; i++) {
+    const row = lay.rows[i]
+    if (row.start > to) break
+    const local = { ...geo, x: (t: number) => x(row.start) + t * ppb }
+    drawGlyphs(c, row, local, view)
+    if (row === view.current) cursor(c, row, local, view)
+  }
+  c.restore()
+}
+function drawGlyphs(c: Ctx, row: Row, geo: Geometry, view: SheetView) {
+  const { hs } = geo
   // Notes, rests, stems, beams and ties.
   const beams = new Map<number, Glyph[]>()
   for (const g of row.glyphs) if (g.beam >= 0) beams.set(g.beam, [...(beams.get(g.beam) ?? []), g])

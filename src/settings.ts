@@ -15,6 +15,7 @@ export const defaults = {
   waitHold: false,
   midiKeys: true,
   sheet: false,
+  scrollSheet: false,
   loopRest: 5,
   L: '#52d6ef',
   R: '#ffb264',

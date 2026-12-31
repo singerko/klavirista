@@ -506,6 +506,13 @@ button.mode-on {
   cursor: pointer;
   touch-action: manipulation;
 }
+body.sheet-scroll #sheet {
+  cursor: grab;
+  touch-action: none;
+}
+body.sheet-scroll #sheet:active {
+  cursor: grabbing;
+}
 body.sheet #sheet {
   --sheet: clamp(170px, 36vh, 420px);
   height: var(--sheet);

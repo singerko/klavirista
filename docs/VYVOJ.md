@@ -21,7 +21,7 @@ Príkazy spúšťaj v koreňovom priečinku projektu. Na zostavenie potrebuješ 
 | `make test-file` | Priame otvorenie Klavir.html z disku v oboch prehliadačoch cez Playwright bez servera |
 | `make test-e2e` | Testy cez lokálny Python Playwright |
 | `make test-podman` | Zostavenie a testy vrátane oboch prehliadačov v kontajneri |
-| `make guide` | Vygeneruje 15 snímok do [návodu](README.md) cez Chromium a overí simulované MIDI |
+| `make guide` | Vygeneruje 16 snímok do [návodu](README.md) cez Chromium a overí simulované MIDI |
 | `make release-web` | Zabalí webovú verziu s licenciami do ZIP v `release/` |
 
 ### Spustenie bez Make

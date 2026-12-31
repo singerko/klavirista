@@ -1,4 +1,5 @@
 """Local production smoke tests. Install Python Playwright and its browsers first."""
+import re
 from functools import partial
 from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
 from pathlib import Path
@@ -135,6 +136,47 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(SimpleHTTPRequestHandler,direct
         page.wait_for_timeout(2200)
         expect(page.locator('#step')).to_have_class('active')
         expect(page.locator('#play')).to_contain_text('Hrať')
+        # Select across viewports without moving playback or treating a drag as a click.
+        page.click('#home')
+        page.set_viewport_size(dict(width=1440,height=900))
+        page.click('#settings')
+        page.get_by_label('Posuvný riadok nôt').check()
+        page.click('#close')
+        expect(page.locator('body')).to_have_class(re.compile('sheet-scroll'))
+        strip = page.locator('#sheet')
+        def pick():
+            strip.click(position=dict(x=780,y=60))
+        def loop_title(bars):
+            expect(page.locator('#loop')).to_have_attribute('title',re.compile('Takty '+bars+' ·'))
+        pick()
+        loop_title('1–1')
+        y = strip.bounding_box()['y'] + 60
+        page.mouse.move(1260,y)
+        page.mouse.down()
+        page.mouse.move(180,y,steps=6)
+        page.mouse.up()
+        loop_title('1–1')
+        pick()
+        loop_title('1–4')
+        pick()
+        expect(page.locator('#loopRange')).to_be_hidden()
+        pick()
+        loop_title('4–4')
+        page.mouse.wheel(0,-1080)
+        page.wait_for_timeout(350)
+        pick()
+        loop_title('1–4')
+        page.click('#play')
+        expect(page.locator('#play')).to_contain_text('Pauza')
+        expect(page.locator('#bar')).to_contain_text('Takt 2 /',timeout=8000)
+        page.click('#play')
+        pick()
+        expect(page.locator('#loopRange')).to_be_hidden()
+        pick()
+        loop_title('2–2')
+        page.reload()
+        expect(page.locator('body')).to_have_class(re.compile('sheet-scroll'))
+        loop_title('2–2')
         assert not errors,errors
         browser.close()
     server.shutdown()

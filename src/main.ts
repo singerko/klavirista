@@ -635,6 +635,7 @@ function review() {
     })
 }
 function jump(pos: number) {
+  sheetCenter = undefined
   struck.clear()
   restUntil = 0
   tr.seek(pos)
@@ -674,6 +675,7 @@ function play() {
   sound(() => tr.start(tr.state === 'paused' || tr.state === 'stepping' ? 0 : p.count))
 }
 function step(dir: number) {
+  sheetCenter = undefined
   if (recorder) return pause()
   restUntil = 0
   dirty = true
@@ -1077,7 +1079,11 @@ function settings() {
   fingerControl()
   control('letters', 'Označenie Ľ / P')
   control('full', 'Všetkých 88 klávesov')
-  control('sheet', 'Noty nad padajúcimi tónmi')
+  const showSheet = control('sheet', 'Noty nad padajúcimi tónmi')
+  const scrolling = control('scrollSheet', 'Posuvný riadok nôt')
+  scrolling.onchange = () => {
+    if (scrolling.checked && !showSheet.checked) showSheet.click()
+  }
   control('loopRest', 'Prestávka po kole slučky (s, 0 vypne)')
   control('preview', 'Predstih (s)')
   control('delay', 'Oneskorenie obrazu (ms)')
@@ -1274,7 +1280,20 @@ function sheetLoop() {
   const exact = Math.abs(rows[first].start - a) < 2 && Math.abs(rows[last].end - b) < 2
   return { a, b, first, last, exact }
 }
+const notation = el<HTMLCanvasElement>('sheet')
+const rowHint = notation.title
+const stripHint = 'Posúvaj noty ťahaním alebo kolieskom. Klikni na prvý a posledný takt. Kliknutím na výber ho zrušíš.'
+let sheetCenter: number | undefined
+let drag: { id: number; x: number; center: number; moved: boolean } | undefined
 function drawSheet(pos: number) {
+  const scrolling = p.sheet && p.scrollSheet
+  if (tr.running || sheet.song !== tr.song || !scrolling) sheetCenter = undefined
+  if (sheet.song !== tr.song || !scrolling) drag = undefined
+  if (document.body.classList.contains('sheet-scroll') !== scrolling) {
+    document.body.classList.toggle('sheet-scroll', scrolling)
+    notation.title = scrolling ? stripHint : rowHint
+    notation.setAttribute('aria-label', 'Noty · ' + notation.title)
+  }
   document.body.classList.toggle('sheet', p.sheet)
   if (!p.sheet) {
     document.body.classList.toggle('sheet-one', false)
@@ -1295,8 +1314,9 @@ function drawSheet(pos: number) {
   // While a single repeated line plays, the next line is not needed: the notation shrinks to
   // one line and the falling notes get the room.
   const alone = !!loop && loop.first === loop.last && tr.running
-  document.body.classList.toggle('sheet-one', alone)
-  sheet.draw(el<HTMLCanvasElement>('sheet'), {
+  document.body.classList.toggle('sheet-one', scrolling || alone)
+  sheet.draw(notation, {
+    center: scrolling ? sheetCenter ?? tick : undefined,
     current: rows[current],
     next: alone ? undefined : rows[next],
     wrap,
@@ -1305,14 +1325,17 @@ function drawSheet(pos: number) {
     colors: { L: p.showL ? p.L : '#5d7088', R: p.showR ? p.R : '#5d7088' }
   })
 }
-function practiceRows(first: Row, last: Row) {
-  const run = tr.running
+function practiceRange(start: number, end: number) {
   pause()
-  tr.a = tr.song.timeAt(first.start)
-  tr.b = tr.song.timeAt(last.end)
+  tr.a = tr.song.timeAt(start)
+  tr.b = tr.song.timeAt(end)
   tr.loop = true
   tr.cycle = 0
   jump(tr.a)
+}
+function practiceRows(first: Row, last: Row) {
+  const run = tr.running
+  practiceRange(first.start, last.end)
   if (run) sound(() => tr.start(0))
   const bar = (t: number) => slot(tr.song, t).bar
   message(
@@ -1321,7 +1344,68 @@ function practiceRows(first: Row, last: Row) {
       ' · klikom na označený riadok ho zrušíš'
   )
 }
-el('sheet').addEventListener('click', e => {
+// Panning changes only the preview. Keep the clicked bar under the pointer while
+// seeking to the loop start, then follow the transport again when playback starts.
+function selectBar(index: number) {
+  const slots = tr.song.slots
+  let first = index, last = index
+  if (tr.loop) {
+    const a = slot(tr.song, tr.a).index, b = slot(tr.song, tr.b - 1e-7).index
+    if (index >= a && index <= b) {
+      restUntil = 0
+      tr.cancelLoop()
+      dirty = true
+      remember()
+      return message('Opakovanie zrušené.')
+    }
+    if (a === b || index === a - 1 || index === b + 1) {
+      first = Math.min(index, a)
+      last = Math.max(index, b)
+    }
+  }
+  practiceRange(slots[first].start, slots[last].end)
+  sheetCenter = sheet.center
+  message(first === last
+    ? 'Takt ' + slots[first].bar + ' · klikni na druhý koniec pasáže alebo stlač Hrať.'
+    : 'Takty ' + slots[first].bar + '–' + slots[last].bar + ' · stlač Hrať.')
+}
+function panSheet(center: number, pixels: number) {
+  if (tr.running || restUntil) pause()
+  sheetCenter = sheet.pan(center, pixels)
+  dirty = true
+}
+notation.addEventListener('pointerdown', e => {
+  if (!p.scrollSheet || recorder || !e.isPrimary || e.button !== 0) return
+  notation.setPointerCapture(e.pointerId)
+  drag = { id: e.pointerId, x: e.clientX, center: sheet.center, moved: false }
+})
+notation.addEventListener('pointermove', e => {
+  if (!drag || drag.id !== e.pointerId) return
+  const dx = drag.x - e.clientX
+  if (!drag.moved && Math.abs(dx) < 5) return
+  drag.moved = true
+  panSheet(drag.center, dx)
+})
+notation.addEventListener('lostpointercapture', e => {
+  if (drag?.id === e.pointerId) drag = undefined
+})
+notation.addEventListener('pointerup', e => {
+  if (!drag || drag.id !== e.pointerId) return
+  const moved = drag.moved
+  drag = undefined
+  if (moved || recorder) return
+  const index = sheet.hitBar(e.offsetX)
+  if (index !== undefined) selectBar(index)
+})
+notation.addEventListener('wheel', e => {
+  if (!p.scrollSheet || recorder || e.ctrlKey || drag) return
+  e.preventDefault()
+  const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY
+  const scale = e.deltaMode === 1 ? 20 : e.deltaMode === 2 ? notation.clientWidth : 1
+  panSheet(sheetCenter ?? sheet.center, delta * scale)
+}, { passive: false })
+notation.addEventListener('click', e => {
+  if (p.scrollSheet) return
   const row = sheet.hit(e.offsetY)
   if (!row || !sheet.layout) return
   const rows = sheet.layout.rows

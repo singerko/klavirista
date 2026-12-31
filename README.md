@@ -22,7 +22,7 @@ Obe ruky zostanú na obrazovke. Hlasitosť nastavíš pri ruke, ktorá hrá spri
 Na ukážke **Valčík svetlušiek** si skús zahrať takty 17 a 18. Pravou rukou postupne pridávaj tóny a drž ich cez taktovú čiaru.
 
 1. **Spomaľ na 50 %.** Klikni na údaj s percentami a BPM na spodnej lište. Výška tónov sa pri spomalení zachová.
-2. **Vyber takty.** V paneli [Slučka](docs/README.md#slučka) nastav prvý a posledný takt. Prestávku medzi kolami nastav na 0 sekúnd, ak chceš hrať bez prerušenia.
+2. **Vyber takty.** V paneli [Slučka](docs/README.md#slučka) nastav prvý a posledný takt alebo na ne klikni priamo v [posuvnom riadku nôt](docs/README.md#posuvný-riadok-nôt). Prestávku medzi kolami nastav na 0 sekúnd, ak chceš hrať bez prerušenia.
 3. **Rozober akordy.** Stlač **Krok**. Pri každej ruke uvidíš, ktoré tóny máš stlačiť a ktoré ešte držať. Šípkami sa môžeš vrátiť aj o jediný úder.
 4. **Pridaj tempo.** Keď úsek zvládneš, stlač **+** alebo v slučke nastav automatické zrýchľovanie po niekoľkých kolách.
 

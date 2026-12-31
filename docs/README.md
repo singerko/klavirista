@@ -94,6 +94,19 @@ Zapni **⚙ → Noty nad padajúcimi tónmi**. Zvislá čiara sleduje polohu v a
 
 Kliknutím na riadok nastavíš jeho opakovanie. Pri prehrávaní jedného riadka sa druhý skryje. Pozastav hru, ak chceš pridať susedný riadok. Kliknutím na vybraný riadok ho odoberieš. Pri poslednom vybranom riadku sa slučka zruší.
 
+### Posuvný riadok nôt
+
+![Posuvná osnova s vybranými taktmi 4 a 5](obrazovky/posuvne-noty.png)
+
+Zapni **⚙ → Posuvný riadok nôt**. Osnova sa zobrazí automaticky. Pri hraní sa noty plynulo posúvajú doľava a zvislá čiara zostáva pri strede obrazovky. Vypnutím tejto voľby sa vrátiš k dvom riadkom.
+
+1. Klikni na prvý takt pasáže. Hra sa pozastaví a vybraný takt sa zvýrazní. Ak chceš cvičiť iba tento takt, stlač **Hrať**.
+2. Ťahaním osnovy doľava alebo doprava či kolieskom myši nájdi druhý koniec pasáže. Posun nemení výber ani miesto, odkiaľ začneš hrať.
+3. Klikni na posledný takt. Vyberú sa aj všetky takty medzi nimi. Môžeš postupovať aj odzadu. Pri opakovaniach sleduj údaj **2. raz** pri čísle taktu.
+4. Stlač **Hrať**. Osnova sa vráti na začiatok výberu a pasáž sa bude opakovať podľa nastavení [slučky](#slučka).
+
+Kliknutím na susedný takt výber rozšíriš. Kliknutím dovnútra označenej pasáže slučku zrušíš.
+
 ## Nastavenia
 
 **⚙** je vpravo dole. Na nízkej obrazovke posuň obsah panela nadol. Krížik ho zavrie, zmeny platia hneď.
@@ -111,6 +124,7 @@ Kliknutím na riadok nastavíš jeho opakovanie. Pri prehrávaní jedného riadk
 | Označenie Ľ / P | Doplní písmená rúk k tónom, aby sa dali rozlíšiť aj bez farieb. |
 | Všetkých 88 klávesov | Zobrazí celý nástroj. Pri vypnutí sa rozsah prispôsobí skladbe. |
 | Noty nad padajúcimi tónmi | Pridá [notovú osnovu](#noty) s výberom riadkov. |
+| Posuvný riadok nôt | Zapne [plynulý posun a výber taktov](#posuvný-riadok-nôt) priamo v osnove. |
 | Prestávka po kole slučky | Rovnaká hodnota ako v paneli Slučka, od 0 do 30 sekúnd. |
 | Predstih | Nastaví, koľko sekúnd dopredu vidíš pruhy. Skús 4 s pre viac času na čítanie. Rozsah je 1 až 6 s. |
 | Oneskorenie obrazu | Ak pri Bluetooth vidíš úder skôr, než ho počuješ, pridaj napríklad 30 ms. Ak ho počuješ skôr, hodnotu zníž. Rozsah je −250 až +250 ms. |
