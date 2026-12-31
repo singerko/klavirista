@@ -2,7 +2,7 @@
 
 **[Spustiť aplikáciu na klavirista.premna.sk](https://klavirista.premna.sk/)**
 
-[Rýchle spustenie](../README.md#rýchle-spustenie) · [Skladby](#skladby) · [Nácvik ľavej a pravej ruky](#nácvik-jednej-ruky-so-sprievodom) · [Tempo](#tempo-a-ruky) · [Slučka](#slučka) · [Krokovanie](#krokovanie) · [Noty](#noty) · [Nastavenia](#nastavenia) · [Efekty](#efekty) · [MIDI](#midi) · [Nahrávky](#nahrávky) · [Plynulosť a zvuk](#plynulosť-a-zvuk)
+[Rýchle spustenie](../README.md#rýchle-spustenie) · [Skladby](#skladby) · [Nácvik ľavej a pravej ruky](#nácvik-jednej-ruky-so-sprievodom) · [Zdieľanie so žiakmi](#zdieľanie-so-žiakmi) · [Tempo](#tempo-a-ruky) · [Slučka](#slučka) · [Krokovanie](#krokovanie) · [Noty](#noty) · [Nastavenia](#nastavenia) · [Efekty](#efekty) · [MIDI](#midi) · [Nahrávky](#nahrávky) · [Plynulosť a zvuk](#plynulosť-a-zvuk)
 
 ## Prvá minúta pri klavíri
 
@@ -37,9 +37,30 @@ Pri písaní do poľa alebo práci s posuvníkom majú prednosť jeho vlastné k
 - **Otvoriť súbor .piano.json** načíta skladbu do 2 MiB. Môžeš ju aj pretiahnuť do okna alebo vložiť text a vybrať **Načítať vložený JSON**.
 - **Nová skladba z nôt** ponúka [zadanie na prepis](../src/prepis.md). Skopíruj ho alebo stiahni, v externom chate prilož vlastné noty a výsledný JSON otvor v aplikácii. Tlačidlá na otvorenie chatu vyžadujú internet. Súbory prikladáš sám.
 - **⚠ → Na kontrolu** zobrazí poznámky autora prepisu. Kliknutím na poznámku skočíš na dané miesto. Pri neplatnom vstupe ostáva pôvodná skladba otvorená. Voľba **Kopírovať opravu pre model** pripraví hlásenie pre ten istý chat.
-- **Moje skladby** obsahujú importy. **Exportovať** uloží pôvodný JSON bez nahrávok. **Odstrániť** vyžaduje potvrdenie. Totožný súbor obnoví uloženú pozíciu. Zmenený obsah sa uloží zvlášť.
+- **Moje skladby** obsahujú importy aj skladby vytvorené cez MIDI. **Exportovať** uloží skladbu vo formáte Piano v1. Po voľbe prsta sa tlačidlo zmení na **Exportovať s prstokladom**. **Odstrániť** vyžaduje potvrdenie. Totožný súbor obnoví uloženú pozíciu. Zmenený obsah sa uloží zvlášť.
 
 Knižnica je viazaná na konkrétny prehliadač, profil, adresu a port. Pri nedostupnom úložisku sa zmeny stratia po zatvorení stránky. Pred vymazaním údajov prehliadača si skladby exportuj.
+
+### Nová skladba z MIDI
+
+![Nahrávanie vlastnej skladby v trojštvrťovom takte](obrazovky/nova-midi.png)
+
+Ak prehliadač nepodporuje Web MIDI, pod nadpisom sa zobrazí upozornenie a tlačidlo **Nahrať z klavíra** bude neaktívne. Na počítači skús Google Chrome, Mozilla Firefox alebo Microsoft Edge. Na Androide skús Chrome. Súbory `.piano.json` môžeš naďalej otvárať a prehrávať.
+
+1. Klikni na názov skladby a v časti **Nová skladba z MIDI** vyber **Nahrať z klavíra**. Pripoj digitálny klavír cez USB a podľa potreby stlač **Pripojiť klavír**. Povoľ prehliadaču prístup k MIDI.
+2. Zadaj názov, tempo a takt. Pri hre oboma rukami aplikácia priradí tóny pod stredným C ľavej ruke a od stredného C pravej. Ak nahrávaš jednu ruku, vyber **Iba ľavá** alebo **Iba pravá** bez ohľadu na výšku tónov.
+3. Stlač **Spustiť nahrávanie**. Čas začne plynúť pri prvom tóne. Hraj bez predlohy, aplikácia zaznamená aj silu úderov a pedál. Potom stlač **Zastaviť nahrávanie**. Pri odpojení klavíra alebo skrytí stránky sa nahrávanie zastaví automaticky.
+4. Skontroluj názov, tempo, takt a ruky. Tempo a takt určujú hranice taktov, rytmus hry sa zachová. Vyber **Uložiť do knižnice**. Skladba sa otvorí na prehratie a úpravu prstokladu. Cez názov skladby sa dostaneš k [exportu pre žiakov](#zdieľanie-so-žiakmi).
+
+Ak chceš hrať podľa už otvorenej skladby a porovnať svoj výkon s predlohou, použi [Nahrať moju hru](#nahrávky).
+
+### Zdieľanie so žiakmi
+
+1. Otvor vlastnú skladbu alebo ukážkový valčík. Zapni **⚙ → Prstoklad**, klikni na padajúci tón a vyber prst. Voľba platí pri každom opakovaní taktu.
+2. Klikni na názov skladby. V časti **Moje skladby** pod príslušným názvom vyber **Exportovať s prstokladom**. Súbor obsahuje pôvodné noty a tvoje voľby. Automatické odhady sa zapíšu iba vtedy, keď ich potvrdíš kliknutím. Cez **Stiahnuť originál** získaš aj nezmenený súbor.
+3. Pošli žiakovi stiahnutý súbor `.piano.json`. Žiak otvorí [aplikáciu](https://klavirista.premna.sk/), klikne na názov skladby a vyberie **Otvoriť súbor .piano.json**. Po zapnutí prstokladu uvidí tvoje čísla prstov. Môže si ich upraviť a poslať ti svoju verziu.
+
+Pozícia, rýchlosť nácviku, slučka, nastavenia a pokusy zostanú v tvojom prehliadači. Ak chceš poslať aj ukážku svojej hry, exportuj konkrétnu [nahrávku](#nahrávky) zvlášť.
 
 ## Tempo a ruky
 
@@ -176,6 +197,10 @@ Aplikácia zaznamenáva MIDI udalosti klávesov a pedála. Mikrofón nepoužíva
 - **Moja hra** porovná nástupy tónov s predlohou. Žltá označuje spárovaný tón s odchýlkou nad 120 ms, červená tón navyše a prerušovaný obrys vynechaný tón. Percentá vyjadrujú podiel správnych nástupov z očakávaných tónov.
 - Kliknutím na takt v časti **Kde boli chyby** prejdeš na problémové miesto. Zvoľ **Prehrať moju hru**, **Nahrať znova** alebo **Späť na predlohu**.
 - V **Nácvik s klavírom → Moje nahrávky** nájdeš najviac päť posledných pokusov pre skladbu. Jednotlivé pokusy môžeš odstrániť. Zostávajú v danom prehliadači.
+
+V paneli **Moja hra** vyber **Exportovať nahrávku ako skladbu**. Vznikne samostatný súbor `.piano.json` so zahranými tónmi, ich časovaním, silou úderov a pedálom. Pri nácviku jednej ruky sa automatický sprievod do súboru nepridáva. Pri prehratí na 100 % zaznie nahrávka v tempe, v ktorom si hral.
+
+Pri tónoch spárovaných s predlohou sa prenesie ruka a zapísaný alebo upravený prstoklad. MIDI neoznamuje, ktorý prst si použil. Pri nespárovaných tónoch aplikácia použije zvolenú ruku, pri hre oboma rukami rozdelí tóny podľa stredného C. Po otvorení súboru môžeš prsty doplniť a skladbu znovu exportovať.
 
 Obrázky MIDI a porovnania vznikli s virtuálnym vstupom. Na ukážke je zámerne krátky pokus s jedným zahraným tónom.
 

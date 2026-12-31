@@ -181,7 +181,10 @@ export const fingerOf = (n: Note) => n.edit ?? n.finger ?? n.guess
 export type Edits = Record<string, number>
 export function noteKey(song: Song, n: Note) {
   const s = song.slots[n.slot]
-  return s.bar + n.hand + (n.start - s.start) + ':' + n.midi
+  return fingerKey(s.bar, n.hand, n.start - s.start, n.midi)
+}
+export function fingerKey(bar: number, hand: Note['hand'], tick: number, midi: number) {
+  return bar + hand + tick + ':' + midi
 }
 const STORE = 'klavirista.fingers.'
 export function loadEdits(id: string): Edits {

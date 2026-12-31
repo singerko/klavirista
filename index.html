@@ -53,6 +53,27 @@
     <div id="alert" role="alert" hidden></div>
     <div id="conflict" role="alert" hidden><span></span><button id="conflictShow">Ukázať</button></div>
     <div id="rest" role="status" hidden><b></b><span>▶ Hrať začne hneď</span></div>
+    <template id="new-midi">
+      <dialog class="new-midi" aria-labelledby="new-midi-title">
+        <h2 id="new-midi-title">Nová skladba z MIDI</h2>
+        <strong></strong>
+        <button data-action="connect">Pripojiť klavír</button>
+        <label>Názov skladby <input name="title" type="text" maxlength="160" placeholder="Moja skladba" autofocus /></label>
+        <label>Tempo (BPM) <input name="tempo" type="number" min="20" max="320" value="100" /></label>
+        <label>Takt <select name="meter"><option>4/4</option><option>3/4</option><option>2/4</option><option>6/8</option><option>3/8</option></select></label>
+        <label>Ruky <select name="hands">
+          <option value="both">Obe · od stredného C pravá</option>
+          <option value="L">Iba ľavá</option><option value="R">Iba pravá</option>
+        </select></label>
+        <p class="hint">Hraj bez predlohy. Tempo a takt určujú rozdelenie nôt do taktov. Časovanie tvojej hry sa zachová.</p>
+        <output></output>
+        <p role="alert"></p>
+        <button data-action="start" class="midi-action"></button>
+        <button data-action="stop">■ Zastaviť nahrávanie</button>
+        <button data-action="save" class="midi-action">Uložiť do knižnice</button>
+        <button data-action="cancel">Zrušiť</button>
+      </dialog>
+    </template>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

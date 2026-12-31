@@ -99,8 +99,31 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(SimpleHTTPRequestHandler,direct
         expect(page.locator('#play')).to_contain_text('Hrať')
         page.click('#library')
         with page.expect_download() as exported:
-            page.get_by_text('Exportovať',exact=True).click()
+            page.get_by_text('Exportovať',exact=True).last.click()
         assert exported.value.path().read_bytes()==Path('klavir/examples/test.piano.json').read_bytes()
+        # Change the first note of Db3/Ab3 and open the download as a student.
+        page.click('#close')
+        page.click('#home')
+        def first_note(tab):
+            box = tab.locator('#scene').bounding_box()
+            tab.mouse.click(box['x'] + box['width'] * 124 / 1920, box['y'] + box['height'] * 500 / 956)
+            expect(tab.locator('h2')).to_have_text('Prst pre tón')
+        first_note(page)
+        page.get_by_label('Prst 4 · prstenník').click()
+        page.reload()
+        expect(page.locator('#title')).to_have_text('Technický test')
+        page.click('#library')
+        with page.expect_download() as shared:
+            page.get_by_text('Exportovať s prstokladom',exact=True).click()
+        student = browser.new_page()
+        student.goto(url+'/Klavir.html')
+        student.click('#library')
+        student.locator('input[type=file]').set_input_files(
+            dict(name='lekcia.piano.json',mimeType='application/json',buffer=shared.value.path().read_bytes()))
+        expect(student.locator('#title')).to_have_text('Technický test')
+        first_note(student)
+        expect(student.locator('aside')).to_contain_text('Zapísaný v skladbe: 4.')
+        student.close()
         page.once('dialog',lambda dialog:dialog.accept())
         page.get_by_text('Odstrániť',exact=True).click()
         expect(page.locator('#title')).to_have_text('Valčík svetlušiek')

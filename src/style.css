@@ -656,3 +656,59 @@ body.sheet.sheet-one #sheet {
   color: #ff8fa3;
   font-weight: 600;
 }
+.new-midi {
+  background: #142133;
+  color: inherit;
+  border: 1px solid #415470;
+  border-radius: 18px;
+  padding: 1.4rem;
+  width: min(460px, 96vw);
+  font-size: 16px;
+}
+.new-midi::backdrop {
+  background: #050a12b8;
+}
+.new-midi strong {
+  display: block;
+  color: var(--mint);
+  margin-bottom: 12px;
+}
+.new-midi input[type="text"] {
+  min-width: 0;
+  flex: 1;
+  background: #1d2b3e;
+  color: inherit;
+  padding: 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 0.65rem;
+}
+.new-midi button {
+  width: 100%;
+  margin: 4px 0;
+}
+.new-midi output {
+  display: block;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  background: var(--bg);
+  padding: 1rem 0.3rem;
+  border-radius: 10px;
+}
+.new-midi .recording,
+.new-midi [role="alert"],
+.new-midi [data-action="stop"] {
+  color: #ff91a1;
+}
+button.midi-action {
+  background: var(--mint);
+  color: #102135;
+  font-weight: 700;
+}
+button.midi-action:hover {
+  background: #b7fff2;
+}
+section button:disabled,
+button.midi-action:disabled {
+  opacity: 0.5;
+  cursor: default;
+}

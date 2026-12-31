@@ -21,7 +21,7 @@ Príkazy spúšťaj v koreňovom priečinku projektu. Na zostavenie potrebuješ 
 | `make test-file` | Priame otvorenie Klavir.html z disku v oboch prehliadačoch cez Playwright bez servera |
 | `make test-e2e` | Testy cez lokálny Python Playwright |
 | `make test-podman` | Zostavenie a testy vrátane oboch prehliadačov v kontajneri |
-| `make guide` | Vygeneruje 16 snímok do [návodu](README.md) cez Chromium a overí simulované MIDI |
+| `make guide` | Vygeneruje 17 snímok do [návodu](README.md) cez Chromium a overí simulované MIDI |
 | `make release-web` | Zabalí webovú verziu s licenciami do ZIP v `release/` |
 
 ### Spustenie bez Make
@@ -85,7 +85,7 @@ Parameter `?scene` skryje spodný panel na porovnanie s predlohou. Test vytvorí
 
 ## Výsledky overenia
 
-Všetkých 79 jednotkových testov používa iba dáta z repozitára alebo krátke príklady vytvorené v testoch. Prešli aj typy, produkčný build, kontrola oboch príkladov a všetkých 30 zvukových vzoriek. Valčík svetlušiek obsahuje 26 taktov, 50 výskytov a 390 úderov. Technická ukážka trvá 12 sekúnd.
+Všetkých 85 jednotkových testov používa iba dáta z repozitára alebo krátke príklady vytvorené v testoch. Prešli aj typy, produkčný build, kontrola oboch príkladov a všetkých 30 zvukových vzoriek. Valčík svetlušiek obsahuje 26 taktov, 50 výskytov a 390 úderov. Technická ukážka trvá 12 sekúnd.
 
 **Chromium aj Firefox** prešli testom cez localhost aj otvorením priamo z disku. Scenáre zahŕňajú prehrávanie, prepnutie rúk a tempa, druhý výskyt taktov 19–22, plynulú slučku, automatický návrat po prestávke, prechod na krokovanie, oba zápisy oktáv, výber riadka nôt, import, export a odstránenie skladby po obnovení. Rozloženie sa kontrolovalo pri 1366 × 768, 1920 × 1080 a 2560 × 1440. [Takt 3](../screenshots/chromium-3.png) · [Takt 18](../screenshots/chromium-18.png) · [Takt 21](../screenshots/firefox-21.png)
 

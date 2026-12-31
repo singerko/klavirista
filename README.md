@@ -54,7 +54,11 @@ Otvor [Klavír na doma v prehliadači](http://127.0.0.1:8080/Klavir.html). Pri p
 
 Klikni na názov skladby a vyber **Otvoriť súbor .piano.json** alebo súbor pretiahni do okna. Ak máš noty na fotografii či v PDF, v paneli **Skladby → Nová skladba z nôt** nájdeš zadanie na prepis v externom chate.
 
-Knižnica, nastavenia a MIDI nahrávky sa ukladajú v prehliadači. Pred vymazaním údajov prehliadača si vlastné skladby ulož cez **Exportovať**.
+**[Nová skladba z MIDI](docs/README.md#nová-skladba-z-midi)** · Klikni na názov skladby a v časti **Nová skladba z MIDI** vyber **Nahrať z klavíra**. Nahraj vlastnú hru bez predlohy, pomenuj ju a ulož do knižnice. Potom môžeš upraviť prstoklad a poslať skladbu žiakom.
+
+**[Zdieľanie so žiakmi](docs/README.md#zdieľanie-so-žiakmi)** · Po úprave prstov klikni na názov skladby a v časti **Moje skladby** vyber **Exportovať s prstokladom**. Vlastnú hru z MIDI klavíra uložíš cez **Moja hra → Exportovať nahrávku ako skladbu**. Žiak otvorí ktorýkoľvek z týchto súborov priamo v aplikácii.
+
+Knižnica, nastavenia a MIDI nahrávky sa ukladajú v prehliadači. Pred vymazaním údajov si skladby aj vybrané nahrávky exportuj.
 
 [Pridanie skladby krok za krokom](docs/README.md#skladby) · [Pokyny na prepis](klavir/PREPIS.md) · [Formát Piano v1](klavir/FORMAT.md) · [Vzorový súbor](klavir/examples/test.piano.json)
 

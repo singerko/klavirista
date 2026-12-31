@@ -10,14 +10,18 @@ export class Midi {
   onPedal?: (down: boolean, stamp: number) => void
   onChange?: () => void
   get supported() {
-    return typeof navigator !== 'undefined' && 'requestMIDIAccess' in navigator
+    return typeof navigator !== 'undefined' && typeof navigator.requestMIDIAccess === 'function'
+  }
+  get unavailableReason() {
+    if (!globalThis.isSecureContext) return 'Na pripojenie klavíra cez MIDI otvor aplikáciu cez HTTPS alebo localhost.'
+    if (!this.supported) return 'Tento prehliadač nepodporuje Web MIDI. Nahrávanie z klavíra tu nie je možné. Na počítači skús Google Chrome, Mozilla Firefox alebo Microsoft Edge. Na Androide skús Chrome.'
+    return ''
   }
   get connected() {
     return this.names.length > 0
   }
   async connect() {
-    if (!this.supported) throw Error('Tento prehliadač nepodporuje MIDI. Použi Chrome, Edge alebo Firefox.')
-    if (!isSecureContext) throw Error('MIDI vyžaduje HTTPS alebo localhost.')
+    if (this.unavailableReason) throw Error(this.unavailableReason)
     try {
       this.access = await navigator.requestMIDIAccess()
     } catch {

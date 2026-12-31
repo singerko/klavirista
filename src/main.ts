@@ -1,3 +1,5 @@
+import { newMidiDialog } from './new-midi.ts'
+import { exportScore, exportTake } from './export.ts'
 import { Diagnostics } from './diagnostics.ts'
 import {forgetPractice,getPractice,rememberPractice,resumePractice} from './practice.ts'
 import sample from './piano.ogg?inline'
@@ -54,6 +56,7 @@ let restUntil = 0
 let edits: Edits = {},
   clashes: ReturnType<typeof conflicts>['pairs'] = []
 let restSeconds = 0
+let composition: ReturnType<typeof newMidiDialog> | undefined
 let recorder: Recorder | null = null,
   recordCycle = 0,
   reviewing: { take: Take; result: Comparison; original: Transport } | null = null
@@ -209,13 +212,16 @@ function checkHold() {
   } else if (!ok && !tr.waiting(pos) && tr.hold()) dirty = true
 }
 midi.onRelease = (key, stamp) => {
+  if (composition) return composition.release(key, stamp)
   if (recorder && tr.running) recorder.noteOff(key, posAt(stamp))
   checkHold()
 }
 midi.onPedal = (down, stamp) => {
+  if (composition) return composition.pedal(down, stamp)
   if (recorder && tr.running) recorder.pedal(down, posAt(stamp))
 }
 midi.onNote = (key, velocity, stamp) => {
+  if (composition) return composition.note(key, velocity, stamp)
   dirty = true
   if (recorder && tr.running) recorder.noteOn(key, velocity, posAt(stamp))
   if (tr.holding) return checkHold()
@@ -240,6 +246,7 @@ midi.onChange = () => {
     if (p.wait && !reviewing) regate()
   }
   dirty = true
+  composition?.change()
   if (active === 'midi') midiStatus()
 }
 function startRecording() {
@@ -313,7 +320,7 @@ function takeTitle(take: Take) {
 }
 function takePanel() {
   if (!reviewing) return
-  const { take, result } = reviewing
+  const { take, result, original } = reviewing
   show('take', 'Moja hra')
   const { ok, total, percent } = score(result)
   const timing = [...result.matched.values()].filter(m => m.verdict === 'timing')
@@ -349,6 +356,9 @@ function takePanel() {
     startRecording()
   }, r)
   button('Späť na predlohu', closeReview, r)
+  button('Exportovať nahrávku ako skladbu', () =>
+    downloadScore(original.song.piece.title + ' - nahrávka', () => exportTake(original.song, take, result)))
+  node('p', 'Súbor obsahuje iba tvoju hru a pedál. Pri zhodných tónoch preberie aj zapísaný a upravený prstoklad.').className = 'hint'
   const bars = problemBars(tr.song, result)
   node('h3', bars.length ? 'Kde boli chyby' : 'Bez chýb, výborne!')
   for (const [index, e] of bars) {
@@ -370,9 +380,11 @@ function regate() {
   tr.regate()
   dirty = true
 }
-function load(raw: string, key = 'demo-svetlusky-v1') {
+const demoId = 'demo-svetlusky-v1'
+function load(raw: string, key = demoId) {
+  const song = assignFingers(read(raw))
   edits = loadEdits(key)
-  const song = applyEdits(assignFingers(read(raw)), edits)
+  applyEdits(song, edits)
   restUntil = 0
   struck.clear()
   recorder = null
@@ -475,10 +487,10 @@ function fingerPicker(n: (typeof tr.song.notes)[number]) {
     const other = clash[0].id === n.id ? clash[1] : clash[0]
     node('p', '⚠ Prst ' + fingerOf(n) + ' má zároveň aj ' + pitchName(other.midi) + '. Vyber iný prst pre jeden z nich.').className = 'finger-warning'
   }
-  node('p', 'Voľba platí pre tento tón vo všetkých opakovaniach taktu a uloží sa k skladbe v tomto prehliadači.').className = 'hint'
+  node('p', 'Voľba platí vo všetkých opakovaniach taktu. Uloží sa v prehliadači aj do súboru cez Skladby → Exportovať.').className = 'hint'
   function choose(f: number) {
-    // Choosing the original finger again drops the edit.
-    if (!f || f === original) delete edits[key]
+    // Confirming a suggestion makes it an explicit choice for export.
+    if (!f || f === n.finger) delete edits[key]
     else edits[key] = f
     saveEdits(id, edits)
     applyEdits(song, edits)
@@ -546,6 +558,41 @@ function download(name: string, raw: string, type = 'application/json') {
   link.click()
   setTimeout(() => URL.revokeObjectURL(link.href), 1000)
 }
+function downloadScore(title: string, generate: () => string) {
+  try {
+    download(title + '.piano.json', generate())
+  } catch (e) {
+    message('Export sa nepodaril. ' + (e instanceof Error ? e.message : String(e)))
+  }
+}
+function exportButtons(key: string, title: string, raw: string, parent: HTMLElement) {
+  const choices = key === id ? edits : loadEdits(key)
+  const modified = Object.keys(choices).length > 0
+  button(modified ? 'Exportovať s prstokladom' : 'Exportovať', () =>
+    downloadScore(title + (modified ? ' - prstoklad' : ''), () => exportScore(raw, choices)), parent)
+  if (modified) button('Stiahnuť originál', () => download(title + '.piano.json', raw), parent)
+}
+function compose() {
+  if (recorder) return message('Najprv ukonči nahrávanie cez Stop.')
+  if (reviewing) closeReview()
+  pause()
+  close()
+  composition = newMidiDialog(midi, async raw => {
+    const key = crypto.randomUUID()
+    const title = JSON.parse(raw).title
+    const saved = await add({ id: key, title, raw }).then(() => true, () => false)
+    load(raw, key)
+    speed(100)
+    message(saved
+      ? 'Skladba je v knižnici. Stlač Hrať alebo klikni na názov skladby a vyber Exportovať.'
+      : 'Skladba ostáva len v pamäti. Ulož si ju cez Skladby → Exportovať.')
+  })
+  const { dialog } = composition
+  dialog.onclose = () => {
+    composition = undefined
+    dialog.remove()
+  }
+}
 function libraryPanel() {
   show('library', 'Skladby')
   const picker = node('input')
@@ -564,6 +611,10 @@ function libraryPanel() {
       copy(fixRequest(importError), 'Skopírované. Vlož to do toho istého chatu s modelom.')
     )
   }
+  node('h3', 'Nová skladba z MIDI')
+  const reason = midi.unavailableReason
+  if (reason) node('p', reason).className = 'hint'
+  button('Nahrať z klavíra', compose, row()).disabled = !!reason
   node('h3', 'Nová skladba z nôt')
   node(
     'p',
@@ -586,7 +637,9 @@ function libraryPanel() {
       window.open(url, '_blank', 'noopener')
     }, open)
   node('h3', 'Moje skladby')
+  node('p', 'Exportovať uloží skladbu aj s tvojimi úpravami prstokladu. Žiak otvorí súbor .piano.json cez Otvoriť súbor. MIDI nahrávku vyber v časti Moje nahrávky.').className = 'hint'
   button('Valčík svetlušiek · ukážka', () => load(demo))
+  exportButtons(demoId, 'Valčík svetlušiek', demo, row())
   for (const item of library.values()) {
     button(item.title, () => {
       try {
@@ -596,13 +649,7 @@ function libraryPanel() {
       }
     })
     const r = row()
-    button(
-      'Exportovať',
-      () => {
-        download(item.title + '.piano.json', item.raw)
-      },
-      r
-    )
+    exportButtons(item.id, item.title, item.raw, r)
     const deleteButton = button(
       'Odstrániť',
       async () => {
@@ -720,13 +767,13 @@ function midiStatus() {
       ? 'Pripojené · ' + midi.names.join(', ')
       : midi.access
       ? 'Klavír sa nenašiel. Skontroluj kábel USB a zapnutie piana.'
-      : 'Nepripojené'
+      : midi.unavailableReason || 'Nepripojené'
 }
 function midiPanel() {
   show('midi', 'Nácvik s klavírom')
   node('p', '').id = 'midiStatus'
   midiStatus()
-  if (!midi.access)
+  if (!midi.access && !midi.unavailableReason)
     button('Pripojiť klavír', () =>
       midi
         .connect()
@@ -1117,9 +1164,10 @@ input('seek').oninput = () => jump(+input('seek').value)
 document.ondragover = e => e.preventDefault()
 document.ondrop = e => {
   e.preventDefault()
-  file(e.dataTransfer?.files[0])
+  if (!composition) file(e.dataTransfer?.files[0])
 }
 document.onkeydown = e => {
+  if (composition) return
   if (e.key === 'Escape') close()
   if (
     e.ctrlKey ||
@@ -1138,6 +1186,7 @@ document.onkeydown = e => {
 }
 document.onvisibilitychange = () => {
   if (document.hidden) {
+    composition?.finish()
     token++
     if (tr.running || restUntil) pause()
   }
