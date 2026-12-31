@@ -1,5 +1,7 @@
 # Klavír na doma
 
+**[Spustiť aplikáciu na klavirista.premna.sk](https://klavirista.premna.sk/)**
+
 Klavír na doma je webová aplikácia na cvičenie pri akustickom aj digitálnom klavíri. Sleduj padajúce tóny alebo notovú osnovu, spomaľ si náročnú pasáž a opakuj ju po taktoch. Cvičiť môžeš aj bez internetu.
 
 **[Obrázkový návod](docs/README.md)** · [Nácvik jednej ruky](docs/README.md#nácvik-jednej-ruky-so-sprievodom) · [Spustenie](#rýchle-spustenie) · [Nastavenia](docs/README.md#nastavenia) · [MIDI](docs/README.md#midi)

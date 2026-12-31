@@ -1,6 +1,8 @@
 # Ako cvičiť s Klavírom na doma
 
-[Spustenie aplikácie](../README.md) · [Skladby](#skladby) · [Nácvik ľavej a pravej ruky](#nácvik-jednej-ruky-so-sprievodom) · [Tempo](#tempo-a-ruky) · [Slučka](#slučka) · [Krokovanie](#krokovanie) · [Noty](#noty) · [Nastavenia](#nastavenia) · [Efekty](#efekty) · [MIDI](#midi) · [Nahrávky](#nahrávky) · [Plynulosť a zvuk](#plynulosť-a-zvuk)
+**[Spustiť aplikáciu na klavirista.premna.sk](https://klavirista.premna.sk/)**
+
+[Rýchle spustenie](../README.md#rýchle-spustenie) · [Skladby](#skladby) · [Nácvik ľavej a pravej ruky](#nácvik-jednej-ruky-so-sprievodom) · [Tempo](#tempo-a-ruky) · [Slučka](#slučka) · [Krokovanie](#krokovanie) · [Noty](#noty) · [Nastavenia](#nastavenia) · [Efekty](#efekty) · [MIDI](#midi) · [Nahrávky](#nahrávky) · [Plynulosť a zvuk](#plynulosť-a-zvuk)
 
 ## Prvá minúta pri klavíri
 
