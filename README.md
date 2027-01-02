@@ -6,7 +6,9 @@ Klavír na doma je webová aplikácia na cvičenie pri akustickom aj digitálnom
 
 **[Obrázkový návod](docs/README.md)** · [Nácvik jednej ruky](docs/README.md#nácvik-jednej-ruky-so-sprievodom) · [Spustenie](#rýchle-spustenie) · [Nastavenia](docs/README.md#nastavenia) · [MIDI](docs/README.md#midi)
 
-[![Prehrávač s farebnými pruhmi pre ľavú a pravú ruku](docs/obrazovky/hra.png)](docs/README.md)
+**[Videonávod na YouTube – Ako používať Klavír na doma](https://youtu.be/-fkTQj9YFjk)**
+
+[![Prehrať videonávod na YouTube – Ako používať Klavír na doma](docs/videonavod.png)](https://youtu.be/-fkTQj9YFjk)
 
 ## Ako cvičiť každú ruku zvlášť
 
